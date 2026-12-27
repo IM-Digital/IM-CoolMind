@@ -1,0 +1,24 @@
+{
+  "language": "en",
+  "mode": "advice",
+  "allow_process_changes": false,
+  "auto_power_plan": true,
+  "whitelist": [
+    "IM-CoolMind.exe",
+    "python.exe",
+    "pythonw.exe",
+    "OneDrive.exe",
+    "ArmouryCrate.exe",
+    "MyASUS.exe"
+  ],
+  "process_allowlist": [],
+  "interval_seconds": 5,
+  "retention_days": 14,
+  "heavy_cpu_pct": 25,
+  "heavy_seconds": 120,
+  "hot_cpu_c": 90,
+  "hot_seconds": 60,
+  "low_battery_pct": 15,
+  "high_load_pct": 60,
+  "notification_cooldown_seconds": 600
+}

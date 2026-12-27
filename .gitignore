@@ -1,0 +1,14 @@
+/.venv/
+/dist/
+/build/
+*.spec
+__pycache__/
+*.py[cod]
+*.sqlite3*
+*.log
+/report.html
+*.log.*
+instance.lock
+undo.json
+*.zip
+*.exe
