@@ -61,14 +61,18 @@ class ReportTests(unittest.TestCase):
     def parse(self):
         return ReportParser(self.destination.read_text(encoding="utf-8"))
 
-    def test_snowflake_icon_and_original_gradients_in_both_languages(self):
+    def test_head_and_snowflake_icon_and_original_gradients_in_both_languages(self):
         for language in ("ru", "en"):
             report.write_report(self.destination, {"language": language})
             parsed = self.parse()
             colors = {attrs.get("stop-color") for tag, attrs in parsed.elements if tag == "stop"}
             self.assertEqual(colors, {"#163353", "#09122A", "#206278", "#174A59",
                                       "#99F3EF", "#33CEF0", "#2AB7FE"})
-            self.assertEqual(sum(tag == "path" for tag, _ in parsed.elements), 2)
+            # Оба контура должны совпадать с векторным значком приложения.
+            artwork = (Path(report.__file__).parent / "icon.svg").read_text(encoding="utf-8")
+            expected = [attrs["d"] for tag, attrs in ReportParser(artwork).elements if tag == "path"]
+            self.assertEqual(len(expected), 2)
+            self.assertEqual([attrs["d"] for tag, attrs in parsed.elements if tag == "path"], expected)
             self.assertIn(("svg", {"xmlns": "http://www.w3.org/2000/svg",
                                    "viewbox": "0 0 64 64"}), parsed.elements)
 
