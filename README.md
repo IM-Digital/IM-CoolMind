@@ -1,6 +1,6 @@
-<img src="docs/icon.png" width="80" height="80" alt="IM-CoolMind head silhouette with a snowflake">
+<img src="docs/icon.png" width="80" height="80" alt="IM-CoolMind cyan snowflake">
 
-# IM-CoolMind 1.1.3
+# IM-CoolMind 1.1.4
 
 [Download for Windows x64](https://github.com/IM-Digital/IM-CoolMind/releases/latest) | [Security](SECURITY.md) | [Release notes](CHANGELOG.md) | [Русская версия](README.ru.md)
 
@@ -27,7 +27,7 @@ Get-Content -LiteralPath .\SHA256SUMS.txt
 The source tree does not include an executable. To build it yourself, follow [Build from source](#build-from-source). No Python installation is needed to run a built executable.
 
 1. Run `IM-CoolMind.exe` under your normal Windows account. The application does not register itself for startup automatically.
-2. Look for a cyan outline of a head with a snowflake inside on a dark blue background in the notification area. It may be under the hidden icons arrow. CPU rates need two samples, normally about five seconds apart.
+2. Look for a large cyan snowflake on a dark blue background in the notification area. It may be under the hidden icons arrow. CPU rates need two samples, normally about five seconds apart.
 3. Left-click the icon to open a local HTML report. Use a browser with JavaScript enabled for charts. The report covers today and the last seven calendar days, including today. It is a snapshot and does not update automatically.
 4. Right-click the icon for monitoring, mode, language, settings, data folder, undo, and exit controls. Starting a second copy in the same profile opens the running copy's report.
 

@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.1.4
+
+- The Windows executable and tray now use a larger cyan snowflake with six round tips. The same design appears in offline reports and both user guides.
+- This is a visual update. Monitoring, privacy settings, and optimization behavior are unchanged from 1.1.3.
+
 ## 1.1.3
 
 - Updated the Windows executable, tray, offline reports, and documentation to use the head and snowflake icon in the original cyan and navy colors.
