@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.1.3
+
+- Updated the Windows executable, tray, offline reports, and documentation to use the head and snowflake icon in the original cyan and navy colors.
+- Added a check that reports in both languages use the same vector artwork. Monitoring, privacy settings, and optimization behavior are unchanged.
+
 ## 1.1.2
 
 - First public Windows x64 release. New profiles use English and Advice mode. The snowflake icon is consistent across the tray, executable, and offline report.
