@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="@@LANG@@">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="@@POLICY@@">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>IM-CoolMind | @@title@@</title>
+  <style>
+    :root {
+      font: 15px/1.55 "Segoe UI", system-ui, sans-serif;
+      color: #1b2537;
+      background: #f2f5fa;
+      --navy: #142341;
+      --muted: #4d5d73;
+      --quiet: #64748b;
+      --border: #dce4ef;
+      --surface: #fff;
+      --blue: #315ac8;
+      --teal: #087f84;
+      --orange: #bd532d;
+      --violet: #7655aa;
+      --radius: 18px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    h1, h2, h3, h4, p, dl, dd { margin: 0; }
+    h2, h3 { color: var(--navy); line-height: 1.2; }
+    h2 { font-size: clamp(1.36rem, 2.8vw, 1.7rem); letter-spacing: -.033em; }
+    h3 { font-size: 1.09rem; letter-spacing: -.015em; }
+    button { font: inherit; }
+    button:focus-visible, .skip:focus-visible, summary:focus-visible {
+      outline: 2px solid #2355e5;
+      outline-offset: 3px;
+    }
+    .sr-only, .skip:not(:focus) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      clip-path: inset(50%);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .skip:focus {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      padding: 8px 12px;
+      color: var(--navy);
+      background: white;
+    }
+    .wrap { width: min(1200px, calc(100% - 64px)); margin: 0 auto; }
+    .topbar { background: #fff; border-bottom: 1px solid var(--border); }
+    .topbar-inner {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--navy); }
+    .brand-name { font-size: 1.11rem; font-weight: 750; letter-spacing: -.035em; }
+    .mark {
+      width: 40px;
+      height: 40px;
+      flex: none;
+    }
+    .mark svg { display: block; width: 100%; height: 100%; }
+    .generated { color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+    main { padding: 30px 0 46px; display: grid; gap: 28px; }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: clamp(22px, 4vw, 38px);
+      border-radius: 23px;
+      background: linear-gradient(108deg, #162643 15%, #234677 100%);
+      color: #fff;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: -240px;
+      right: -160px;
+      width: 490px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid #a3c9ff39;
+      box-shadow: 0 0 0 30px #a3c9ff15, 0 0 0 60px #a3c9ff13, 0 0 0 92px #a3c9ff0c;
+      pointer-events: none;
+    }
+    .hero-head { display: flex; justify-content: space-between; gap: 12px 22px; flex-wrap: wrap; }
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.6vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: -.047em;
+    }
+    .hero-intro { margin-top: 8px; color: #c7d9f1; font-size: .94rem; }
+    .mode {
+      align-self: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border: 1px solid #aecbff59;
+      border-radius: 999px;
+      background: #ffffff0c;
+      color: #edf5ff;
+      font-size: .83rem;
+    }
+    .mode::before, .key::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      flex: none;
+      border-radius: 50%;
+      background: #9edcff;
+    }
+    .mode.paused::before { background: #ffd28d; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+    .metric {
+      min-width: 0;
+      display: grid;
+      grid-template-areas: "name" "value";
+      padding: 12px 14px;
+      border: 1px solid #aecbff3f;
+      border-radius: 13px;
+      background: #141f3b63;
+    }
+    .metric dt { grid-area: name; color: #c7d9f1; font-size: .85rem; }
+    .metric dd {
+      grid-area: value;
+      font-size: clamp(1.2rem, 3vw, 1.85rem);
+      font-weight: 675;
+      line-height: 1.28;
+      letter-spacing: -.035em;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric dd[data-missing] { font-size: .96rem; font-weight: 500; color: #c7d9f1; letter-spacing: 0; padding-top: 4px; }
+    .history { display: grid; gap: 18px; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+    }
+    .section-head p, .explain { margin-top: 4px; color: var(--muted); font-size: .91rem; }
+    .segments {
+      display: inline-flex;
+      gap: 2px;
+      border: 1px solid #d3deec;
+      border-radius: 12px;
+      padding: 3px;
+      background: #e8eef7;
+    }
+    .segments button {
+      min-height: 35px;
+      min-width: 84px;
+      padding: 4px 11px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: #40516b;
+      background: transparent;
+      cursor: pointer;
+      font-size: .88rem;
+      font-weight: 625;
+    }
+    .segments button:hover { color: var(--navy); background: #ffffff8a; }
+    .segments button[aria-pressed="true"] {
+      color: #2447a0;
+      background: white;
+      border-color: #d7e1f0;
+      box-shadow: 0 1px 2px #1e345615;
+    }
+    .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 3px 12px #1e345606;
+    }
+    .chart-card { padding: 18px 18px 12px; }
+    .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 5px 10px; flex-wrap: wrap; }
+    .legend { display: flex; gap: 8px 12px; color: var(--muted); flex-wrap: wrap; font-size: .76rem; }
+    .key { display: inline-flex; align-items: center; gap: 5px; }
+    .key.cpu::before { background: var(--blue); }
+    .key.ram::before { background: var(--teal); }
+    .key.cpu-temp::before { background: var(--orange); }
+    .key.gpu-temp::before { background: var(--violet); }
+    .plot-frame { position: relative; height: 205px; margin-top: 12px; }
+    .plot-frame canvas { max-width: 100%; }
+    .plot-empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      border: 1px dashed #d7e2ee;
+      border-radius: 11px;
+      background: #f7f9fc;
+      color: var(--muted);
+      text-align: center;
+      font-size: .88rem;
+    }
+    .battery {
+      display: grid;
+      grid-template-columns: minmax(235px, .63fr) minmax(0, 1.37fr);
+      gap: 18px;
+      align-items: center;
+      padding: 16px 18px;
+    }
+    .battery .plot-frame { height: 122px; margin: 0; }
+    .battery-total {
+      color: var(--teal);
+      margin-top: 4px;
+      font-size: clamp(1.23rem, 3vw, 1.8rem);
+      font-weight: 700;
+      line-height: 1.21;
+      letter-spacing: -.035em;
+      font-variant-numeric: tabular-nums;
+    }
+    .battery-total[data-missing] { color: var(--muted); font-size: 1rem; }
+    .table-card { overflow: hidden; }
+    .table-head, .heavy-head, .card-inner { padding: 16px 18px; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th, td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e9eef5;
+      vertical-align: top;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    th { background: #f7f9fc; color: var(--muted); font-size: .78rem; font-weight: 650; }
+    tr:last-child td { border-bottom: 0; }
+    th:first-child, td:first-child { padding-left: 18px; }
+    th:last-child, td:last-child { padding-right: 18px; width: 33%; }
+    td { font-size: .88rem; }
+    .value { text-align: right; color: var(--navy); font-variant-numeric: tabular-nums; }
+    td.value { font-weight: 650; }
+    .process-name { font-weight: 650; color: var(--navy); }
+    .advice { margin-top: 3px; color: var(--muted); font-size: .8rem; }
+    .advice summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+    .advice p { margin-top: 4px; }
+    .tag { color: var(--muted); font-size: .77rem; margin-top: 1px; }
+    .pid { display: inline-block; margin-left: 6px; color: var(--quiet); font-size: .73rem; font-weight: 500; }
+    .table-empty, .heavy-empty { color: var(--muted); padding: 12px 18px; font-size: .88rem; border-top: 1px solid #e9eef5; }
+    .browser-note { color: var(--muted); font-size: .84rem; margin-top: -8px; padding-inline: 2px; }
+    .heavy-head .explain { max-width: 90ch; }
+    .heavy-day { border-top: 1px solid #e9eef5; }
+    .day-label { padding: 7px 18px; color: #40516b; background: #f7f9fc; font-size: .84rem; }
+    .episodes { list-style: none; padding: 0; margin: 0; }
+    .episode {
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) minmax(0, 1.4fr) minmax(100px, auto);
+      align-items: start;
+      gap: 4px 12px;
+      padding: 11px 18px;
+      overflow-wrap: anywhere;
+      font-size: .88rem;
+    }
+    .episode + .episode { border-top: 1px solid #e9eef5; }
+    .episode-advice { color: var(--muted); }
+    .episode-stats { color: var(--navy); text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .episode-stats p + p { color: var(--muted); font-weight: 500; font-size: .79rem; }
+    .current { display: grid; gap: 10px; }
+    .details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 15px; }
+    .detail {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 2px 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid #e9eef5;
+      overflow-wrap: anywhere;
+      font-size: .88rem;
+    }
+    .detail dt { color: var(--muted); }
+    .detail dd { color: var(--navy); font-weight: 650; font-variant-numeric: tabular-nums; }
+    .detail dd[data-missing], .fans [data-missing] { color: var(--muted); font-weight: 400; }
+    .fans { margin-top: 13px; overflow-wrap: anywhere; font-size: .88rem; }
+    .fans ul { display: flex; flex-wrap: wrap; gap: 5px 18px; list-style: none; padding: 4px 0 0; margin: 0; }
+    .fans li { font-variant-numeric: tabular-nums; }
+    .care {
+      padding: 17px 18px;
+      border: 1px solid #cbdbe8;
+      border-radius: var(--radius);
+      background: #edf4fa;
+    }
+    .care ul { padding-left: 19px; margin: 8px 0 0; color: #354963; font-size: .88rem; }
+    .care li + li { margin-top: 4px; }
+    .notice {
+      border: 1px solid #e0cf9d;
+      padding: 9px 12px;
+      border-radius: 10px;
+      color: #5b4315;
+      background: #fff8e6;
+    }
+    @media (max-width: 890px) {
+      .details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 690px) {
+      .wrap { width: calc(100% - 32px); }
+      main { padding-top: 18px; gap: 23px; }
+      .cols, .battery { grid-template-columns: minmax(0, 1fr); }
+      .hero::after { right: -260px; }
+      .topbar-inner { justify-content: flex-start; padding: 10px 0; }
+      .generated { margin-left: auto; }
+    }
+    @media (max-width: 480px) {
+      .wrap { width: calc(100% - 24px); }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .generated { margin-left: 0; font-size: .8rem; }
+      .episode { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
+      .episode-advice { grid-column: 1 / -1; grid-row: 2; }
+      .details { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media print {
+      :root { background: white; color: black; }
+      .wrap { width: 100%; }
+      .hero { background: #edf1f7; color: #142341; }
+      .hero::after { display: none; }
+      .hero-intro, .mode, .metric dt, .metric dd[data-missing] { color: #344661; }
+      .metric, .mode { background: white; border-color: var(--border); }
+      .card { box-shadow: none; }
+      .chart-card, .battery, .hero, .care { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#report">@@skip@@</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">@@ICON@@</span>
+        <span class="brand-name">IM-CoolMind</span>
+      </div>
+      <p class="generated" id="generated"></p>
+    </div>
+  </header>
+  <main class="wrap" id="report" tabindex="-1">
+    <noscript><p class="notice">@@noScript@@</p></noscript>
+    <section class="hero" aria-labelledby="overview">
+      <div class="hero-head">
+        <div>
+          <h1 id="overview">@@title@@</h1>
+          <p class="hero-intro" id="snapshot">@@snapshot@@</p>
+        </div>
+        <p class="mode" id="mode" hidden></p>
+      </div>
+      <dl class="metrics">
+        <div class="metric"><dt>@@cpu@@</dt><dd id="cpu" data-missing>@@missing@@</dd></div>
+        <div class="metric"><dt>@@ram@@</dt><dd id="ram" data-missing>@@missing@@</dd></div>
+        <div class="metric"><dt>@@cpuTemperature@@</dt><dd id="cpu-temp" data-missing>@@missing@@</dd></div>
+        <div class="metric"><dt>@@gpuTemperature@@</dt><dd id="gpu-temp" data-missing>@@missing@@</dd></div>
+      </dl>
+    </section>
+    <section class="history" aria-labelledby="history">
+      <div class="section-head">
+        <div>
+          <h2 id="history">@@history@@</h2>
+          <p id="interval" aria-live="polite"></p>
+        </div>
+        <div class="segments" role="group" aria-label="@@period@@">
+          <button type="button" data-period="today" aria-pressed="true">@@today@@</button>
+          <button type="button" data-period="week" aria-pressed="false">@@week@@</button>
+        </div>
+      </div>
+      <div class="cols">
+        <section class="card chart-card" aria-labelledby="utilization">
+          <div class="chart-head">
+            <h3 id="utilization">@@usage@@</h3>
+            <div class="legend"><span class="key cpu">CPU</span><span class="key ram">@@ramLabel@@</span></div>
+          </div>
+          <div class="plot-frame">
+            <canvas id="load-plot" role="img" aria-label="@@usageChart@@" hidden></canvas>
+            <p class="plot-empty" id="load-empty">@@noSamples@@</p>
+          </div>
+        </section>
+        <section class="card chart-card" aria-labelledby="temperatures">
+          <div class="chart-head">
+            <h3 id="temperatures">@@temperature@@</h3>
+            <div class="legend"><span class="key cpu-temp">CPU</span><span class="key gpu-temp">GPU</span></div>
+          </div>
+          <div class="plot-frame">
+            <canvas id="temp-plot" role="img" aria-label="@@temperatureChart@@" hidden></canvas>
+            <p class="plot-empty" id="temp-empty">@@noSamples@@</p>
+          </div>
+        </section>
+      </div>
+      <section class="card battery" aria-labelledby="battery">
+        <div>
+          <h3 id="battery">@@battery@@</h3>
+          <p class="battery-total" id="battery-total" data-missing>@@missing@@</p>
+          <p class="explain" id="battery-info">@@batteryInfo@@</p>
+        </div>
+        <div class="plot-frame">
+          <canvas id="battery-plot" role="img" aria-label="@@batteryChart@@" hidden></canvas>
+          <p class="plot-empty" id="battery-empty">@@noSamples@@</p>
+        </div>
+      </section>
+      <div class="cols">
+        <section class="card table-card" aria-labelledby="top-cpu">
+          <div class="table-head">
+            <h3 id="top-cpu">@@topCpu@@</h3>
+            <p class="explain">@@topCpuInfo@@</p>
+          </div>
+          <table id="top-cpu-table" aria-labelledby="top-cpu" hidden>
+            <thead><tr><th scope="col">@@process@@</th><th class="value" scope="col">@@cpuPeak@@</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="table-empty" id="top-cpu-empty">@@processEmpty@@</p>
+        </section>
+        <section class="card table-card" aria-labelledby="top-ram">
+          <div class="table-head">
+            <h3 id="top-ram">@@topRam@@</h3>
+            <p class="explain">@@topRamInfo@@</p>
+          </div>
+          <table id="top-ram-table" aria-labelledby="top-ram" hidden>
+            <thead><tr><th scope="col">@@process@@</th><th class="value" scope="col">@@ramPeak@@</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="table-empty" id="top-ram-empty">@@processEmpty@@</p>
+        </section>
+      </div>
+      <p class="browser-note">@@browserNote@@</p>
+      <section class="card" aria-labelledby="heavy">
+        <div class="heavy-head">
+          <h3 id="heavy">@@heavy@@</h3>
+          <p class="explain" id="heavy-criteria">@@heavyInfo@@</p>
+        </div>
+        <div id="heavy-days"></div>
+        <p class="heavy-empty" id="heavy-empty">@@heavyEmpty@@</p>
+      </section>
+    </section>
+    <section class="current" aria-labelledby="current">
+      <div class="section-head">
+        <div><h2 id="current">@@current@@</h2><p>@@currentInfo@@</p></div>
+      </div>
+      <div class="card card-inner">
+        <dl class="details">
+          <div class="detail"><dt>@@gpu@@</dt><dd id="gpu-load" data-missing>@@missing@@</dd></div>
+          <div class="detail"><dt>@@batteryPercent@@</dt><dd id="battery-percent" data-missing>@@missing@@</dd></div>
+          <div class="detail"><dt>@@powerSource@@</dt><dd id="plugged" data-missing>@@missing@@</dd></div>
+          <div class="detail"><dt>@@batteryWear@@</dt><dd id="wear" data-missing>@@missing@@</dd></div>
+          <div class="detail"><dt>@@powerPlan@@</dt><dd id="power-plan" data-missing>@@missing@@</dd></div>
+          <div class="detail"><dt>@@powerMode@@</dt><dd id="power-mode" data-missing>@@missing@@</dd></div>
+          <div class="detail"><dt>@@diskRead@@</dt><dd id="disk-read" data-missing>@@missing@@</dd></div>
+          <div class="detail"><dt>@@diskWrite@@</dt><dd id="disk-write" data-missing>@@missing@@</dd></div>
+          <div class="detail"><dt>@@sensorSource@@</dt><dd id="sensor-source" data-missing>@@missing@@</dd></div>
+          <div class="detail"><dt>@@netSent@@</dt><dd id="net-sent" data-missing>@@missing@@</dd></div>
+          <div class="detail"><dt>@@netRecv@@</dt><dd id="net-recv" data-missing>@@missing@@</dd></div>
+        </dl>
+        <div class="fans">
+          <h3>@@fans@@</h3>
+          <p id="fans-empty" data-missing>@@missing@@</p>
+          <ul id="fans" hidden></ul>
+        </div>
+      </div>
+    </section>
+    <aside class="care" aria-labelledby="care">
+      <h3 id="care">@@care@@</h3>
+      <ul>
+        <li>@@careCharge@@</li>
+        <li>@@careVentilation@@</li>
+        <li>@@careService@@</li>
+      </ul>
+    </aside>
+  </main>
+  <script id="report-data" type="application/json">@@DATA@@</script>
+  <script>@@VENDOR@@</script>
+  <script id="dashboard">
+    "use strict";
+
+    const byId = (id) => document.getElementById(id);
+    const data = JSON.parse(byId("report-data").textContent);
+    const latest = data.latest ?? {};
+    const text = @@TEXT@@;
+    const missing = text.missing;
+    const locale = document.documentElement.lang;
+    const colors = {cpu: "#315ac8", ram: "#087f84", cpuTemp: "#bd532d", gpuTemp: "#7655aa"};
+    const charts = new Map();
+    const decimals = new Intl.NumberFormat(locale, {maximumFractionDigits: 1});
+    const integers = new Intl.NumberFormat(locale, {maximumFractionDigits: 0});
+    const percentages = new Intl.NumberFormat(locale, {style: "percent", maximumFractionDigits: 1});
+    const validNumber = (value) => typeof value === "number" && Number.isFinite(value);
+    const percent = (value) => validNumber(value) ? percentages.format(value / 100) : null;
+    const degrees = (value) => validNumber(value) ? decimals.format(value) + " °C" : null;
+    const memory = (value) => validNumber(value) ? decimals.format(value) + " " + text.memoryUnit : null;
+    const rpm = (value) => validNumber(value) ? integers.format(value) + " " + text.fanUnit : null;
+    const message = (key, values) => text[key].replace(/\{(\w+)\}/g, (_, field) => values[field]);
+    const dateOptions = {timeZone: "UTC", month: "2-digit", day: "2-digit"};
+    const timeOptions = {timeZone: "UTC", hour: "numeric", minute: "2-digit"};
+    const shortDate = new Intl.DateTimeFormat(locale, dateOptions);
+    const fullDate = new Intl.DateTimeFormat(locale, {...dateOptions, year: "numeric"});
+    const shortTime = new Intl.DateTimeFormat(locale, timeOptions);
+    const fullTime = new Intl.DateTimeFormat(locale, {...timeOptions, second: "2-digit"});
+
+    function reportDate(value) {
+      if (typeof value !== "string" || !value) {
+        return null;
+      }
+      // База передаёт местное время без часового пояса. UTC сохраняет цифры исходного замера.
+      const parts = /^(?:(\d{2})\.(\d{2})(?:\.(\d{4}))?\s*)?(?:(\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(value);
+      if (!parts) {
+        return value;
+      }
+      const [, day, month, year, hour, minute, second] = parts;
+      const instant = new Date(Date.UTC(year ?? 2000, (month ?? 1) - 1, day ?? 1,
+        hour ?? 0, minute ?? 0, second ?? 0));
+      const date = day ? (year ? fullDate : shortDate).format(instant) : null;
+      const time = hour ? (second ? fullTime : shortTime).format(instant) : null;
+      return date && time ? message("dateTime", {date, time}) : date ?? time;
+    }
+
+    function make(tag, content, className) {
+      const item = document.createElement(tag);
+      if (content != null) {
+        item.textContent = content;
+      }
+      if (className) {
+        item.className = className;
+      }
+      return item;
+    }
+
+    function setValue(id, value) {
+      const item = byId(id);
+      const available = value != null && value !== "";
+      item.textContent = available ? value : missing;
+      item.toggleAttribute("data-missing", !available);
+    }
+
+    function rate(value) {
+      if (!validNumber(value)) {
+        return null;
+      }
+      const units = text.rateUnits;
+      let unit = 0;
+      while (Math.abs(value) >= 1024 && unit < units.length - 1) {
+        value /= 1024;
+        unit += 1;
+      }
+      return decimals.format(value) + " " + units[unit];
+    }
+
+    function duration(seconds) {
+      if (!validNumber(seconds) || seconds < 0) {
+        return null;
+      }
+      const rounded = Math.round(seconds);
+      const hours = Math.floor(rounded / 3600);
+      const minutes = Math.floor(rounded / 60) % 60;
+      const remainder = rounded % 60;
+      const minuteLabel = integers.format(minutes) + " " + text.minuteUnit;
+      const secondLabel = integers.format(remainder) + " " + text.secondUnit;
+      if (hours) {
+        return integers.format(hours) + " " + text.hourUnit + " " + minuteLabel;
+      }
+      if (minutes) {
+        return minuteLabel + (remainder ? " " + secondLabel : "");
+      }
+      return secondLabel;
+    }
+
+    function renderSnapshot() {
+      const date = reportDate(data.generated);
+      if (date) {
+        byId("generated").textContent = message("generated", {date});
+      }
+      const mode = byId("mode");
+      const options = {advice: text.adviceMode, auto: text.autoMode};
+      if (data.paused || Object.hasOwn(options, data.mode)) {
+        mode.textContent = data.paused ? text.paused : options[data.mode];
+        mode.classList.toggle("paused", Boolean(data.paused));
+        mode.hidden = false;
+      }
+      if (!Object.keys(latest).length) {
+        byId("snapshot").textContent = text.noSnapshot;
+      }
+      for (const [id, value] of [
+        ["cpu", percent(latest.cpu)], ["ram", percent(latest.ram)],
+        ["cpu-temp", degrees(latest.cpu_temp)], ["gpu-temp", degrees(latest.gpu_temp)],
+        ["gpu-load", percent(latest.gpu_load)], ["battery-percent", percent(latest.battery_percent)],
+        ["plugged", latest.plugged === true ? text.pluggedIn : latest.plugged === false ? text.onBattery : null],
+        ["wear", percent(latest.wear_percent)], ["power-plan", latest.power_plan],
+        ["power-mode", latest.power_mode], ["disk-read", rate(latest.disk_read)],
+        ["disk-write", rate(latest.disk_write)], ["sensor-source", latest.sensor_source],
+        ["net-sent", rate(latest.net_sent)], ["net-recv", rate(latest.net_recv)],
+      ]) {
+        setValue(id, value);
+      }
+      const fans = Object.entries(latest.fans ?? {}).filter(([, value]) => validNumber(value));
+      byId("fans").replaceChildren(...fans.map(([name, value]) => make("li", name + " · " + rpm(value))));
+      byId("fans").hidden = fans.length === 0;
+      byId("fans-empty").hidden = fans.length > 0;
+      const criteria = percent(data.heavy_cpu_pct);
+      const minimum = duration(data.heavy_seconds);
+      if (criteria !== null && minimum !== null) {
+        byId("heavy-criteria").textContent = message("heavyCriteria", {cpu: criteria, duration: minimum});
+      }
+    }
+
+    function chartOptions(format, {percentage = false, battery = false} = {}) {
+      const y = {grid: {color: "#e8edf5"}, border: {display: false}, ticks: {maxTicksLimit: 6}};
+      if (percentage) {
+        y.min = 0;
+        y.max = 100;
+      }
+      y.ticks.callback = format;
+      return {
+        locale,
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        color: "#52617a",
+        interaction: {mode: "index", intersect: false},
+        plugins: {
+          legend: {display: false},
+          tooltip: {
+            displayColors: !battery,
+            callbacks: {
+              label: (context) => {
+                const value = format(context.raw) ?? missing;
+                return context.dataset.label ? context.dataset.label + ": " + value : value;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: {display: false},
+            border: {color: "#dce4ef"},
+            ticks: {autoSkip: true, maxRotation: 0, maxTicksLimit: 7},
+          },
+          y,
+        },
+      };
+    }
+
+    function updateChart(name, configuration, summary) {
+      const canvas = byId(name + "-plot");
+      const empty = byId(name + "-empty");
+      charts.get(name)?.destroy();
+      charts.delete(name);
+      const available = typeof window.Chart === "function";
+      canvas.hidden = !configuration || !available;
+      empty.hidden = !canvas.hidden;
+      if (!canvas.hidden) {
+        canvas.setAttribute("aria-label", summary);
+        charts.set(name, new window.Chart(canvas, configuration));
+      } else {
+        empty.textContent = configuration ? message("chartUnavailable", {summary}) : text.noSamples;
+      }
+    }
+
+    function renderLines(name, rows, series, format, scale) {
+      const datasets = series.map(([field, label, color, dash]) => ({
+        label,
+        data: rows.map((row) => validNumber(row[field]) ? row[field] : null),
+        borderColor: color,
+        backgroundColor: color,
+        borderDash: dash,
+        borderWidth: 2,
+        pointRadius: (context) => {
+          const values = context.dataset.data;
+          const index = context.dataIndex;
+          return values[index] !== null && values[index - 1] == null && values[index + 1] == null ? 3 : 0;
+        },
+        pointHoverRadius: 4,
+        spanGaps: false,
+      }));
+      const available = datasets.some((set) => set.data.some(validNumber));
+      const summary = datasets.map((set) => {
+        const values = set.data.filter(validNumber);
+        if (!values.length) {
+          return message("seriesEmpty", {series: set.label});
+        }
+        let low = values[0];
+        let high = values[0];
+        for (const value of values) {
+          low = Math.min(low, value);
+          high = Math.max(high, value);
+        }
+        return set.label + ": " + (low === high ? format(low) : message("seriesRange", {
+          low: format(low), high: format(high),
+        }));
+      }).join(". ");
+      const configuration = available ? {
+        type: "line",
+        data: {labels: rows.map((row) => reportDate(row.label) ?? text.unknownDate), datasets},
+        options: chartOptions(format, scale),
+      } : null;
+      updateChart(name, configuration, summary);
+    }
+
+    function renderBattery(rows, period) {
+      const valid = rows.filter((row) => validNumber(row.seconds) && row.seconds >= 0);
+      const total = valid.length ? valid.reduce((sum, row) => sum + row.seconds, 0) : null;
+      setValue("battery-total", duration(total));
+      byId("battery-info").textContent = period === "today" ? text.batteryToday : text.batteryWeek;
+      const options = chartOptions(duration, {battery: true});
+      options.scales.y.beginAtZero = true;
+      const configuration = valid.length ? {
+        type: "bar",
+        data: {
+          labels: rows.map((row) => reportDate(row.label) ?? text.unknownDate),
+          datasets: [{
+            data: rows.map((row) => validNumber(row.seconds) && row.seconds >= 0 ? row.seconds : null),
+            backgroundColor: "#218d91",
+            borderRadius: 5,
+            maxBarThickness: 42,
+          }],
+        },
+        options,
+      } : null;
+      updateChart("battery", configuration, message("batterySummary", {duration: duration(total) ?? missing}));
+    }
+
+    function processLabel(row) {
+      const label = make("div");
+      const title = make("p", row.name || missing, "process-name");
+      if (Number.isInteger(row.pid)) {
+        title.append(make("span", "PID " + row.pid, "pid"));
+      }
+      label.append(title);
+      if (row.category) {
+        label.append(make("p", row.category, "tag"));
+      }
+      return label;
+    }
+
+    function renderTop(name, rows, field, format) {
+      const table = byId(name + "-table");
+      table.tBodies[0].replaceChildren(...rows.map((row) => {
+        const line = make("tr");
+        const process = make("td");
+        process.append(processLabel(row));
+        if (row.advice) {
+          const note = make("details", null, "advice");
+          note.append(make("summary", text.check), make("p", row.advice));
+          process.append(note);
+        }
+        line.append(process, make("td", format(row[field]) ?? missing, "value"));
+        return line;
+      }));
+      table.hidden = rows.length === 0;
+      byId(name + "-empty").hidden = rows.length > 0;
+    }
+
+    function renderHeavy(rows, hasObservations) {
+      const groups = new Map();
+      for (const row of rows) {
+        const day = reportDate(row.day) ?? text.unknownDate;
+        if (!groups.has(day)) {
+          groups.set(day, []);
+        }
+        groups.get(day).push(row);
+      }
+      const days = [...groups].map(([day, episodes]) => {
+        const group = make("section", null, "heavy-day");
+        const list = make("ul", null, "episodes");
+        for (const row of episodes) {
+          const item = make("li", null, "episode");
+          const stats = make("div", null, "episode-stats");
+          stats.append(make("p", duration(row.seconds) ?? missing));
+          const cpu = percent(row.cpu);
+          stats.append(make("p", cpu === null ? text.unknownPeak : message("peak", {cpu})));
+          item.append(processLabel(row), make("p", row.advice, "episode-advice"), stats);
+          list.append(item);
+        }
+        group.append(make("h4", day, "day-label"), list);
+        return group;
+      });
+      byId("heavy-days").replaceChildren(...days);
+      const empty = byId("heavy-empty");
+      empty.hidden = rows.length > 0;
+      empty.textContent = hasObservations ? text.noEpisodes : text.noSamples + ".";
+    }
+
+    const periodButtons = document.querySelectorAll("[data-period]");
+    function renderPeriod(period) {
+      for (const button of periodButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.period === period));
+      }
+      const selected = data[period] ?? {};
+      const points = selected.points ?? [];
+      byId("interval").textContent = period === "today" ? text.intervalToday : text.intervalWeek;
+      renderLines("load", points, [
+        ["cpu", "CPU", colors.cpu, []], ["ram", text.ramLabel, colors.ram, [5, 3]],
+      ], percent, {percentage: true});
+      renderLines("temp", points, [
+        ["cpu_temp", "CPU", colors.cpuTemp, []], ["gpu_temp", "GPU", colors.gpuTemp, [5, 3]],
+      ], degrees);
+      renderBattery(selected.battery ?? [], period);
+      renderTop("top-cpu", selected.top_cpu ?? [], "cpu", percent);
+      renderTop("top-ram", selected.top_ram ?? [], "ram_mb", memory);
+      renderHeavy(selected.heavy ?? [], points.some((point) => validNumber(point.cpu)));
+    }
+
+    for (const button of periodButtons) {
+      button.addEventListener("click", () => renderPeriod(button.dataset.period));
+    }
+    renderSnapshot();
+    renderPeriod("today");
+  </script>
+</body>
+</html>

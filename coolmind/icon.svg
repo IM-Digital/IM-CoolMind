@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="cm-edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="49.23077" y2="73.84615">
+      <stop stop-color="#206278"/><stop offset="1" stop-color="#174A59"/>
+    </linearGradient>
+    <linearGradient id="cm-bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="49.23077" y2="73.84615">
+      <stop stop-color="#163353"/><stop offset="1" stop-color="#09122A"/>
+    </linearGradient>
+    <linearGradient id="cm-ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="49.23077" y2="73.84615">
+      <stop stop-color="#99F3EF"/><stop offset=".54" stop-color="#33CEF0"/><stop offset="1" stop-color="#2AB7FE"/>
+    </linearGradient>
+  </defs>
+  <rect x=".32" y=".32" width="63.36" height="63.36" rx="14.72" fill="url(#cm-edge)"/>
+  <rect x="1.12" y="1.12" width="61.76" height="61.76" rx="13.92" fill="url(#cm-bg)"/>
+  <g fill="none" stroke="url(#cm-ink)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32.000 25.300 L37.802 28.650 L37.802 35.350 L32.000 38.700 L26.198 35.350 L26.198 28.650 Z"/>
+    <path d="M32.000 25.300 L32.000 8.500 M24.750 13.300 L32.000 18.500 39.250 13.300 M37.802 28.650 L52.352 20.250 M44.570 16.371 L43.691 25.250 51.820 28.929 M37.802 35.350 L52.352 43.750 M51.820 35.071 L43.691 38.750 44.570 47.629 M32.000 38.700 L32.000 55.500 M39.250 50.700 L32.000 45.500 24.750 50.700 M26.198 35.350 L11.648 43.750 M19.430 47.629 L20.309 38.750 12.180 35.071 M26.198 28.650 L11.648 20.250 M12.180 28.929 L20.309 25.250 19.430 16.371"/>
+  </g>
+</svg>
