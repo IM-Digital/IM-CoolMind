@@ -1,6 +1,6 @@
 <img src="docs/icon.png" width="80" height="80" alt="IM-CoolMind cyan snowflake">
 
-# IM-CoolMind 1.1.4
+# IM-CoolMind 1.2.1
 
 [Download for Windows x64](https://github.com/IM-Digital/IM-CoolMind/releases/latest) | [Security](SECURITY.md) | [Release notes](CHANGELOG.md) | [Русская версия](README.ru.md)
 
@@ -20,7 +20,7 @@ Get-Content -LiteralPath .\SHA256SUMS.txt
 
 3. Compare all 64 hexadecimal characters of the EXE hash against both the corresponding line in the checksum file and the release notes. Letter case does not matter. If any value differs, do not run the file.
 
-**The EXE is unsigned.** A matching checksum verifies file integrity against the published value. It cannot establish publisher identity. Keep Windows protections enabled. You can also review the tagged source and build it yourself.
+**The 1.2.1 EXE uses the self-signed IM-Digital certificate. Windows may show an untrusted publisher warning.** A matching checksum verifies file integrity against the published value. It cannot establish publisher identity. Keep Windows protections enabled. You can also review the tagged source and build it yourself.
 
 ## Getting started
 
@@ -28,7 +28,7 @@ The source tree does not include an executable. To build it yourself, follow [Bu
 
 1. Run `IM-CoolMind.exe` under your normal Windows account. The application does not register itself for startup automatically.
 2. Look for a large cyan snowflake on a dark blue background in the notification area. It may be under the hidden icons arrow. CPU rates need two samples, normally about five seconds apart.
-3. Left-click the icon to open a local HTML report. Use a browser with JavaScript enabled for charts. The report covers today and the last seven calendar days, including today. It is a snapshot and does not update automatically.
+3. Left-click the icon to open a local HTML report. Use a browser with JavaScript enabled for charts. Choose from six report periods, from Today to All time. It is a snapshot and does not update automatically.
 4. Right-click the icon for monitoring, mode, language, settings, data folder, undo, and exit controls. Starting a second copy in the same profile opens the running copy's report.
 
 Hover over the tray icon for CPU and GPU load, CPU temperature when available, and the current monitoring state. The artwork keeps its original colors even when a warning is active.
@@ -41,9 +41,17 @@ Process adjustments require both `"mode": "auto"` and `"allow_process_changes": 
 
 The application attempts to restore recorded settings when conditions end, monitoring pauses, auto mode is disabled, or it exits normally. The "Undo all optimizations" tray command also returns to advice mode. An `undo.json` journal supports recovery after an abnormal exit. Restoration can fail, for example if the original power plan was removed. An incomplete undo blocks Auto for the rest of the session unless you successfully re-enable it from the tray. On restart, pending changes are checked before the saved mode can take effect. If recovery fails, inspect `coolmind.log`, keep `undo.json`, and retry undo. Windows cannot make the check and change atomic, and child processes may inherit a priority that is not covered by the journal.
 
+## Report periods
+
+Choose Today, 7 days, Month, 6 months, 1 year, or All time. Long views combine readings into larger intervals. The date range and retention note show how much history is available. Use Settings to raise the limit or set it to 0 to retain future history indefinitely. The report cannot recover samples that have already been removed.
+
+## Heat episodes
+
+The report shows the latest 30 qualifying CPU heat episodes per selected period, with duration, peak temperature, and up to three processes ranked by their recorded CPU peaks during the episode. It calculates episodes from retained samples using the current temperature and duration thresholds. Missing temperatures, long gaps, and recorded pauses or restarts split episodes. Older samples lack pause markers and use the current polling interval. Process activity during an episode is a clue about what was running.
+
 ## Configuration
 
-The active file is `%LOCALAPPDATA%\IM-CoolMind\config.json`. Open it from the tray menu. The repository's [config.json](config.json) supplies defaults for new profiles only. Save the complete JSON object as UTF-8 without comments. Changes take effect at the next poll. Switching languages preserves ongoing measurements. Other configuration changes reset episode tracking and trigger a rollback of applied changes.
+The active file is `%LOCALAPPDATA%\IM-CoolMind\config.json`. Use **Settings** in the tray to edit polling, thresholds, and optimization permissions. Open the data folder from the tray to edit JSON directly. The repository's [config.json](config.json) supplies defaults for new profiles only. Save the complete JSON object as UTF-8 without comments. Changes take effect at the next poll. Switching languages preserves ongoing measurements. Other configuration changes reset episode tracking and trigger a rollback of applied changes.
 
 | Field | Default | Purpose |
 | --- | --- | --- |
@@ -54,7 +62,7 @@ The active file is `%LOCALAPPDATA%\IM-CoolMind\config.json`. Open it from the tr
 | `whitelist` | See [config.json](config.json) | Protected executable names. |
 | `process_allowlist` | `[]` | Restrict process candidates to listed names. An empty list does not narrow them. |
 | `interval_seconds` | `5` | Polling interval, 1-60 seconds. |
-| `retention_days` | `14` | History retention, 1-365 days. Reducing it removes older history. |
+| `retention_days` | `14` | History retention in days (1–365), or 0 to keep all future history. Reducing it removes older history. |
 | `heavy_cpu_pct` | `25` | Sustained process CPU threshold as a percentage of total CPU capacity, 0.1-100. The value must be exceeded. |
 | `heavy_seconds` | `120` | Continuous heavy-load duration, 1-86400 seconds. |
 | `hot_cpu_c` | `90` | CPU temperature threshold, 50-110 °C. The alert threshold does not specify a chip temperature limit. |

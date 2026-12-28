@@ -1,5 +1,15 @@
 # Release notes
 
+## 1.2.1
+
+- Added month, six-month, one-year, and all-time report views with readable chart intervals and saved-data coverage.
+- Added an option to keep history indefinitely. Existing retention settings stay in effect until changed.
+
+## 1.2.0
+
+- Open a bilingual settings window from the tray to edit monitoring thresholds, history retention, and optimization permissions.
+- Review CPU heat episodes and process activity in the daily and weekly offline reports.
+
 ## 1.1.4
 
 - The Windows executable and tray now use a larger cyan snowflake with six round tips. The same design appears in offline reports and both user guides.

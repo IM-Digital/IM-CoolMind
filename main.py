@@ -36,6 +36,10 @@ def main():
     import msvcrt
 
     folder = Path(os.environ["LOCALAPPDATA"]) / "IM-CoolMind"
+    if sys.argv[1:] == ["--settings"]:
+        from coolmind.settings import run_settings
+        run_settings(folder / "config.json")
+        return
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / "instance.lock").open("a+b") as lock:
         lock.seek(0)

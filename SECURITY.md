@@ -10,7 +10,7 @@ Please keep vulnerability details out of public issues. Never send credentials, 
 
 ## Before you run the app
 
-- The Windows executable is unsigned. Compare its SHA-256 hash with the value in the release notes and the checksum file. A matching hash can detect an altered download but cannot authenticate the publisher. If unsure, review the tagged source and build it locally.
+- The 1.2.1 executable uses the self-signed IM-Digital certificate. Windows may show an untrusted publisher warning. Compare its SHA-256 hash with the value in the release notes and the checksum file. A matching hash can detect an altered download but cannot authenticate the publisher. If unsure, review the tagged source and build it locally.
 - Use a standard Windows account. The monitor needs no administrator rights for basic measurements. It never installs hardware drivers, requests a firewall exception, or registers itself for startup.
 - New profiles start in Advice mode. Process changes require separate permission. Upgrades reuse existing preferences. Review them before upgrading, especially on a shared computer.
 - Keep the executable, settings, and undo journal in locations writable only by trusted users. The local history is not encrypted by the application.
