@@ -155,6 +155,8 @@
     .section-head p, .explain { margin-top: 4px; color: var(--muted); font-size: .91rem; }
     .segments {
       display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
       gap: 2px;
       border: 1px solid #d3deec;
       border-radius: 12px;
@@ -163,7 +165,8 @@
     }
     .segments button {
       min-height: 35px;
-      min-width: 84px;
+      flex: 1 0 auto;
+      min-width: 0;
       padding: 4px 11px;
       border: 1px solid transparent;
       border-radius: 8px;
@@ -257,6 +260,10 @@
     .heavy-head .explain { max-width: 90ch; }
     .heavy-day { border-top: 1px solid #e9eef5; }
     .day-label { padding: 7px 18px; color: #40516b; background: #f7f9fc; font-size: .84rem; }
+    .heat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: .75rem; padding: 0; list-style: none; }
+    .heat-card { border: 1px solid #e9eef5; border-radius: .75rem; padding: .85rem; overflow-wrap: anywhere; }
+    .heat-card time { font-weight: 650; color: var(--navy); }
+    .heat-card ul { margin: .5rem 0 0; padding-inline-start: 1.25rem; }
     .episodes { list-style: none; padding: 0; margin: 0; }
     .episode {
       display: grid;
@@ -372,8 +379,13 @@
         <div class="segments" role="group" aria-label="@@period@@">
           <button type="button" data-period="today" aria-pressed="true">@@today@@</button>
           <button type="button" data-period="week" aria-pressed="false">@@week@@</button>
+          <button type="button" data-period="month" aria-pressed="false">@@month@@</button>
+          <button type="button" data-period="halfyear" aria-pressed="false">@@halfyear@@</button>
+          <button type="button" data-period="year" aria-pressed="false">@@year@@</button>
+          <button type="button" data-period="all" aria-pressed="false">@@all@@</button>
         </div>
       </div>
+      <p class="explain" id="coverage" role="status"></p>
       <div class="cols">
         <section class="card chart-card" aria-labelledby="utilization">
           <div class="chart-head">
@@ -431,6 +443,13 @@
           <p class="table-empty" id="top-ram-empty">@@processEmpty@@</p>
         </section>
       </div>
+      <section class="card chart-card" aria-labelledby="heat-title">
+        <h3 id="heat-title">@@heatTitle@@</h3>
+        <p class="explain" id="heat-info"></p>
+        <p class="explain">@@heatCoincidence@@</p>
+        <p class="explain" id="heat-status" role="status"></p>
+        <ul class="heat-cards" id="heat-cards"></ul>
+      </section>
       <p class="browser-note">@@browserNote@@</p>
       <section class="card" aria-labelledby="heavy">
         <div class="heavy-head">
@@ -706,7 +725,8 @@
       const valid = rows.filter((row) => validNumber(row.seconds) && row.seconds >= 0);
       const total = valid.length ? valid.reduce((sum, row) => sum + row.seconds, 0) : null;
       setValue("battery-total", duration(total));
-      byId("battery-info").textContent = period === "today" ? text.batteryToday : text.batteryWeek;
+      byId("battery-info").textContent = period === "today" ? text.batteryToday :
+        period === "week" ? text.batteryWeek : text.batteryLong;
       const options = chartOptions(duration, {battery: true});
       options.scales.y.beginAtZero = true;
       const configuration = valid.length ? {
@@ -786,6 +806,43 @@
       empty.textContent = hasObservations ? text.noEpisodes : text.noSamples + ".";
     }
 
+    function renderHeat(heat) {
+      const list = byId("heat-cards");
+      const status = byId("heat-status");
+      const formatTime = new Intl.DateTimeFormat(document.documentElement.lang, {
+        day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit",
+      });
+      byId("heat-info").textContent = heat ? message("heatInfo", {
+        threshold: degrees(heat.threshold), minimum: duration(heat.minimum),
+      }) : "";
+      const rows = heat?.episodes ?? [];
+      status.textContent = !heat?.has_readings ? text.heatMissing :
+        !rows.length ? text.heatEmpty :
+        heat.total > rows.length ? message("heatLimit", {shown: rows.length, total: heat.total}) : "";
+      list.replaceChildren(...rows.map((row) => {
+        const card = make("li", null, "heat-card");
+        const range = make("p");
+        for (const [index, seconds] of [row.start, row.end].entries()) {
+          const stamp = new Date(seconds * 1000);
+          const clock = make("time", formatTime.format(stamp));
+          clock.dateTime = stamp.toISOString();
+          if (index) range.append(" – ");
+          range.append(clock);
+        }
+        card.append(range, make("p", [duration(row.seconds), message("heatPeak", {
+          value: degrees(row.peak),
+        })].join(" · ")));
+        if (row.processes.length) {
+          const processes = make("ul");
+          for (const process of row.processes) {
+            processes.append(make("li", process.name + " · " + percent(process.cpu)));
+          }
+          card.append(processes);
+        }
+        return card;
+      }));
+    }
+
     const periodButtons = document.querySelectorAll("[data-period]");
     function renderPeriod(period) {
       for (const button of periodButtons) {
@@ -793,7 +850,17 @@
       }
       const selected = data[period] ?? {};
       const points = selected.points ?? [];
-      byId("interval").textContent = period === "today" ? text.intervalToday : text.intervalWeek;
+      byId("interval").textContent = period === "today" ? text.intervalToday :
+        period === "week" ? text.intervalWeek :
+        message("intervalLong", {days: integers.format((selected.bucket ?? 86400) / 86400)});
+      const coverage = selected.coverage ? message("coverage", {
+        fromDate: reportDate(selected.coverage[0]), toDate: reportDate(selected.coverage[1]),
+      }) : text.noCoverage;
+      const retention = data.retention_days === 0 ? text.retentionAll :
+        validNumber(data.retention_days) ? message("retention", {
+          days: integers.format(data.retention_days),
+        }) : "";
+      byId("coverage").textContent = [coverage, retention].filter(Boolean).join(" ");
       renderLines("load", points, [
         ["cpu", "CPU", colors.cpu, []], ["ram", text.ramLabel, colors.ram, [5, 3]],
       ], percent, {percentage: true});
@@ -803,6 +870,7 @@
       renderBattery(selected.battery ?? [], period);
       renderTop("top-cpu", selected.top_cpu ?? [], "cpu", percent);
       renderTop("top-ram", selected.top_ram ?? [], "ram_mb", memory);
+      renderHeat(selected.heat);
       renderHeavy(selected.heavy ?? [], points.some((point) => validNumber(point.cpu)));
     }
 

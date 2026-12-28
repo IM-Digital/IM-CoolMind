@@ -9,7 +9,7 @@ from tempfile import NamedTemporaryFile
 TEMPLATE = Path(__file__).resolve().parent.parent / "config.json"
 LIMITS = {
     "interval_seconds": (1, 60),
-    "retention_days": (1, 365),
+    "retention_days": (0, 365),
     "heavy_cpu_pct": (0.1, 100),
     "heavy_seconds": (1, 86400),
     "hot_cpu_c": (50, 110),

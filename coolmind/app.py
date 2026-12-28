@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import queue
 import subprocess
+import sys
 import time
 
 from .analysis import Analyzer
@@ -60,6 +61,7 @@ class Monitor:
         self.metrics = {}
         self.sensors = self.history = None
         self.auto_blocked = False
+        self.settings_process = None
 
     @property
     def optimizer(self):
@@ -101,7 +103,7 @@ class Monitor:
                 LOG.warning(tr("Ошибка настройки %s", "Invalid setting %s"), exc)
                 self.invalid = True
                 self.cfg = dict(self.cfg, mode="advice", allow_process_changes=False,
-                                auto_power_plan=False, retention_days=365)
+                                auto_power_plan=False, retention_days=0)
                 self.reset()
                 self.restore()
                 self.show(tr("Проверьте config.json. До исправления действует режим советов.",
@@ -169,8 +171,10 @@ class Monitor:
             except Exception:
                 LOG.exception(tr("Ошибка чтения дополнительных датчиков", "Optional sensor read failed"))
         now = time.time()
+        continues = self.analyzer.previous is not None
         heavy, episodes, battery, alerts = self.analyzer.step(now, metrics, rows, self.cfg)
-        self.history.save(now, metrics, rows, episodes, battery, alerts, self.cfg["retention_days"])
+        stored = dict(metrics, poll_seconds=self.cfg["interval_seconds"], sample_continues=continues)
+        self.history.save(now, stored, rows, episodes, battery, alerts, self.cfg["retention_days"])
         self.metrics = metrics
         if self.cfg["mode"] == "auto" or self._optimizer is not None:
             self.optimizer.tick(self.cfg, heavy if self.cfg["allow_process_changes"] else [], metrics)
@@ -197,7 +201,15 @@ class Monitor:
             write_report(self.report_path, self.history.report(time.time(), self.cfg, self.paused))
             os.startfile(str(self.report_path))
         elif command == "settings":
-            subprocess.Popen([str(Path(os.environ["SystemRoot"]) / "System32/notepad.exe"), str(self.path)])
+            if self.settings_process is None or self.settings_process.poll() is not None:
+                args = [sys.executable]
+                env = os.environ.copy()
+                if getattr(sys, "frozen", False):
+                    # Окно может оставаться открытым после выхода из трея.
+                    env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+                else:
+                    args.append(str(Path(__file__).resolve().parent.parent / "main.py"))
+                self.settings_process = subprocess.Popen([*args, "--settings"], env=env)
         elif command == "folder":
             os.startfile(str(self.folder))
         elif command == "pause":

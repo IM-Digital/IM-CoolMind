@@ -87,7 +87,7 @@ def menu_items(paused, auto):
         ("auto", tr('Перейти в "Советы"', "Switch to Advice mode") if auto
          else tr('Включить режим "Авто"', "Enable Auto mode")),
         ("undo", tr("Отменить все оптимизации", "Undo all optimizations")), (None, None),
-        ("settings", tr("Открыть config.json", "Open config.json")),
+        ("settings", tr("Настройки", "Settings")),
         ("folder", tr("Открыть папку данных", "Open data folder")),
         ("ru", "Русский") if get_language() == "en" else ("en", "English"),
         (None, None), ("exit", tr("Выход", "Exit")),
