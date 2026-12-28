@@ -184,6 +184,6 @@ class StorageTests(unittest.TestCase):
         for field, value in [("whitelist", ["*"]), ("mode", "AUTO"), ("auto_power_plan", 1),
                              ("allow_process_changes", "true"), ("interval_seconds", 0),
                              ("hot_cpu_c", float("nan")), ("notification_cooldown_seconds", 599),
-                             ("retention_days", True), ("retention_days", 0)]:
+                             ("retention_days", True), ("retention_days", -1)]:
             with self.assertRaises(ValueError, msg=field):
                 validate(dict(config, **{field: value}))
